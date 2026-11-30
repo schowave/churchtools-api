@@ -1,6 +1,6 @@
 [tools]
 python = "3.15.2"
-uv = "0.13.9"
+uv = "0.13.10"
 trivy = "0.76.2"
 "pipx:pip-audit" = "2.10.1"
 
