@@ -1,7 +1,7 @@
 [tools]
-python = "3.15.2"
-uv = "0.13.10"
-trivy = "0.76.2"
+python = "3.15.3"
+uv = "0.13.13"
+trivy = "0.77.0"
 "pipx:pip-audit" = "2.10.1"
 
 [env]
