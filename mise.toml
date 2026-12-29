@@ -50,7 +50,9 @@ run = ["ruff check --fix .", "ruff format ."]
 
 [tasks.audit]
 description = "Check pinned runtime dependencies for known vulnerabilities"
-run = "pip-audit -r requirements.txt --require-hashes --disable-pip --progress-spinner off"
+# CVE-2026-137940 (no fixed Pillow yet): needs ImageMath, which neither the app nor a dependency uses.
+# Drop the exception once a fixed version is out.
+run = "pip-audit -r requirements.txt --require-hashes --disable-pip --progress-spinner off --ignore-vuln CVE-2026-137940"
 
 [tasks.scan]
 description = "Scan the locally built image for fixable HIGH/CRITICAL vulnerabilities"

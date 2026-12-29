@@ -22,6 +22,11 @@ def _reject(request: Request) -> Response:
     )
 
 
+def _matches(token: str, cookie_token: str) -> bool:
+    # As bytes: compare_digest raises TypeError for non-ASCII strings
+    return secrets.compare_digest(token.encode(), cookie_token.encode())
+
+
 class CSRFMiddleware(BaseHTTPMiddleware):
     def __init__(self, app, exempt_paths: list[str] | None = None):
         super().__init__(app)
@@ -58,7 +63,7 @@ class CSRFMiddleware(BaseHTTPMiddleware):
         request.state.csrf_token = cookie_token
 
         header_token = request.headers.get("X-CSRF-Token")
-        if header_token and secrets.compare_digest(header_token, cookie_token):
+        if header_token and _matches(header_token, cookie_token):
             return await call_next(request)
 
         content_type = request.headers.get("content-type", "")
@@ -70,7 +75,7 @@ class CSRFMiddleware(BaseHTTPMiddleware):
             await form.close()
             # Re-inject cached body so FastAPI can parse it again
             request._body = body
-            if form_token and secrets.compare_digest(str(form_token), cookie_token):
+            if form_token and _matches(str(form_token), cookie_token):
                 return await call_next(request)
 
         return _reject(request)

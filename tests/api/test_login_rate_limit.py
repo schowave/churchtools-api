@@ -1,7 +1,9 @@
 """Failed logins are rate limited per username and per client IP."""
 
+import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
@@ -107,3 +109,26 @@ def test_limiter_window_expires():
 
     now[0] += 61
     assert limiter.retry_after("1.2.3.4") == 0
+
+
+async def test_parallel_guesses_do_not_slip_past_the_limit(churchtools):
+    async def slow_rejection(*args, **kwargs):
+        await asyncio.sleep(0.01)
+        return _response(400)
+
+    churchtools.post.side_effect = slow_rejection
+    headers = {"X-CSRF-Token": "t", "Cookie": "csrf_token=t"}
+    async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://test") as client:
+        responses = await asyncio.gather(
+            *(client.post("/", data={"username": "victim", "password": str(n)}, headers=headers) for n in range(30))
+        )
+
+    assert churchtools.post.call_count == LoginRateLimiter.DEFAULT_MAX_FAILURES
+    assert [r.status_code for r in responses].count(429) == 30 - LoginRateLimiter.DEFAULT_MAX_FAILURES
+
+
+def test_unreachable_churchtools_does_not_count_as_wrong_password(churchtools):
+    churchtools.post.side_effect = httpx2.ConnectError("down")
+    client = TestClient(app, cookies={"csrf_token": "t"}, follow_redirects=False)
+    for _ in range(auth_api.ip_rate_limiter.max_failures + 1):
+        assert _login(client).status_code == 502

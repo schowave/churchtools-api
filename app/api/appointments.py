@@ -82,7 +82,7 @@ async def api_appointments(
         return JSONResponse({"error": "not_authenticated"}, status_code=401)
     check_range_query(start_date, end_date, calendar_ids)
 
-    calendar_ids_int = [int(cid) for cid in calendar_ids if cid.isdigit()]
+    calendar_ids_int = [int(cid) for cid in calendar_ids if cid.isdecimal()]
     if not calendar_ids_int:
         return JSONResponse({"appointments": []})
 
@@ -125,7 +125,7 @@ async def api_generate(
         return JSONResponse({"error": "not_authenticated"}, status_code=401)
 
     # Fetch first: only texts for appointments this user can load from ChurchTools get stored
-    calendar_ids_int = [int(cid) for cid in body.calendar_ids if cid.isdigit()]
+    calendar_ids_int = [int(cid) for cid in body.calendar_ids if cid.isdecimal()]
     try:
         raw_appointments = await fetch_appointments(
             login_token, body.start_date, body.end_date, calendar_ids_int, client
