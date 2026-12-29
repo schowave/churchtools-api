@@ -84,7 +84,8 @@ jobs:
         git add pyproject.toml
         git commit -m "Release v${{ steps.version.outputs.VERSION }}" || echo "No version change needed"
         git tag "v${{ steps.version.outputs.VERSION }}"
-        git push origin main "v${{ steps.version.outputs.VERSION }}"
+        # Both or neither: a merge during the build must not leave a tag without a release
+        git push --atomic origin main "v${{ steps.version.outputs.VERSION }}"
 
     - name: Log in to Docker Hub
       uses: docker/login-action@v4
