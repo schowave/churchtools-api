@@ -52,6 +52,14 @@ class LoginRateLimiter:
                 self._prune(tracked, now)
         self._failures.setdefault(key, deque()).append(now)
 
+    def undo_failure(self, key: str) -> None:
+        """Take back the latest recorded failure (the attempt turned out not to be a wrong password)."""
+        attempts = self._failures.get(key)
+        if attempts:
+            attempts.pop()
+            if not attempts:
+                del self._failures[key]
+
     def record_success(self, key: str) -> None:
         self._failures.pop(key, None)
 

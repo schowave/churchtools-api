@@ -12,6 +12,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.api import appointments, auth, events, health, images
 from app.config import APP_DIR, settings
 from app.logging_config import configure_logging
+from app.middleware.body_limit import BodyLimitMiddleware
 from app.middleware.csrf import CSRFMiddleware
 
 configure_logging(settings.log_format)
@@ -64,9 +65,12 @@ async def lifespan(app: FastAPI):
 
 
 # Create FastAPI application
-app = FastAPI(title="ChurchTools API", lifespan=lifespan)
+# No API docs: nothing uses them, and they list every endpoint to anyone
+app = FastAPI(title="ChurchTools API", lifespan=lifespan, openapi_url=None)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(CSRFMiddleware, exempt_paths=["/health"])
+# Added last, so it runs first: the CSRF check reads the whole body before anyone is logged in
+app.add_middleware(BodyLimitMiddleware)
 
 # Include static files
 app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")

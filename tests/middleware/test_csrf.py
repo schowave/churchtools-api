@@ -154,3 +154,14 @@ def test_csrf_rejection_for_html_forms_redirects_to_login_with_hint():
 
     assert response.status_code == 303
     assert response.headers["location"] == "/?hinweis=abgelaufen"
+
+
+def test_csrf_rejects_non_ascii_tokens_without_crashing():
+    from app.main import app as real_app
+
+    client = TestClient(real_app, cookies={"csrf_token": "t"}, follow_redirects=False)
+    assert client.post("/logo/upload", headers={"X-CSRF-Token": b"\xe4"}).status_code == 403
+    form = client.post(
+        "/", content=b"_csrf_token=%C3%A4", headers={"content-type": "application/x-www-form-urlencoded"}
+    )
+    assert form.status_code == 303

@@ -92,3 +92,14 @@ def test_legacy_svg_logo_is_not_served(authed_client):
     with patch("app.api.images.load_logo", return_value=(SVG_WITH_SCRIPT, "logo.svg")):
         response = authed_client.get("/logo")
     assert response.status_code == 404
+
+
+def test_other_formats_never_reach_their_decoder(authed_client):
+    from PIL import TiffImagePlugin
+
+    buffer = BytesIO()
+    Image.new("RGB", (8, 8)).save(buffer, "TIFF")
+    with patch.object(TiffImagePlugin.TiffImageFile, "_open") as tiff_open:
+        response = _upload(authed_client, buffer.getvalue())
+    assert response.status_code == 400
+    tiff_open.assert_not_called()

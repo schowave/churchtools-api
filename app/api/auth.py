@@ -96,16 +96,25 @@ async def login(
         response.headers["Retry-After"] = str(retry_after)
         return response
 
+    # Count the attempt before asking ChurchTools: parallel requests would all pass the check above otherwise
+    login_rate_limiter.record_failure(username_key)
+    ip_rate_limiter.record_failure(client_key)
+
     data = {"password": password, "rememberMe": True, "username": username}
 
     try:
-        response = await client.post(f"{settings.churchtools_base_url}/api/login", json=data)
+        try:
+            response = await client.post(f"{settings.churchtools_base_url}/api/login", json=data)
+        except httpx2.HTTPError:
+            # No answer says nothing about the password
+            login_rate_limiter.undo_failure(username_key)
+            ip_rate_limiter.undo_failure(client_key)
+            raise
         if response.status_code != 200:
-            login_rate_limiter.record_failure(username_key)
-            ip_rate_limiter.record_failure(client_key)
             return _login_error(request, "Benutzername oder Passwort ungültig.")
 
         login_rate_limiter.record_success(username_key)
+        ip_rate_limiter.undo_failure(client_key)
         person_id = response.json()["data"]["personId"]
         # Use session cookies from the login response to retrieve the long-lived login token.
         # The OpenAPI spec documents Authorization header auth for this endpoint,

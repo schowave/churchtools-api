@@ -22,7 +22,7 @@ from app.web import get_http_client
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_PIXELS = 40_000_000  # guards against decompression bombs
-IMAGE_FORMATS = {"PNG", "JPEG"}
+IMAGE_FORMATS = ("PNG", "JPEG")  # no other decoder of Pillow gets to see an upload
 
 
 async def _read_image_upload(file: UploadFile) -> bytes:
@@ -33,7 +33,7 @@ async def _read_image_upload(file: UploadFile) -> bytes:
     if not content:
         raise HTTPException(status_code=400, detail="Leere Datei")
     try:
-        with Image.open(BytesIO(content)) as image:
+        with Image.open(BytesIO(content), formats=IMAGE_FORMATS) as image:
             image_format = image.format
             width, height = image.size
             image.verify()
