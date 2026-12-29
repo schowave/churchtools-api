@@ -367,9 +367,9 @@ cryptography==51.0.1 \
     --hash=sha256:f9c18c710877eb0207015c39cc5bb13d923072e3410fa21c0f8dbccd78ca4ef7 \
     --hash=sha256:fe98363c62de07fa9ac1644432df4981eeefede15d14284b75dd365493b0a4dd
     # via churchtools-api (pyproject.toml)
-fastapi==0.168.3 \
-    --hash=sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb \
-    --hash=sha256:cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02
+fastapi==0.170.1 \
+    --hash=sha256:25253ed7e676f31d5d5b3992e106407feae8b679667a54630b7fee7c476b80d0 \
+    --hash=sha256:b193cbcdd04fb9ceaab462039042ac651277c4bd9d03f9ad60b909f9c56607c9
     # via churchtools-api (pyproject.toml)
 h11==0.16.0 \
     --hash=sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1 \
@@ -377,13 +377,13 @@ h11==0.16.0 \
     # via
     #   httpcore2
     #   uvicorn
-httpcore2==2.18.1 \
-    --hash=sha256:102fedc5041ea203b7776445c5a3a41566d8225b030a4bb33cd9c7486645cd5e \
-    --hash=sha256:7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252
+httpcore2==2.18.4 \
+    --hash=sha256:e9f94085143ae194800c2bc0278a4be9e313cab3924ee456471f3fd05145cc4e \
+    --hash=sha256:f8f285fb4c43aa6225502cedc15e12f0f92f1e1db336299f0e2992df9a925458
     # via httpx2
-httpx2==2.18.1 \
-    --hash=sha256:72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372 \
-    --hash=sha256:f88c9d269efd0b6ee4a8e646a58d2729e91deca8573c99b735de5c9623cb58d6
+httpx2==2.18.4 \
+    --hash=sha256:4927c24567c854a0dc8b36fdfad0c112145d201b6471da55e033bb12a1a7f689 \
+    --hash=sha256:7004a5b106745b48a99065df79d62b7718a5ae8808e50ed2dfc11b0609972e19
     # via churchtools-api (pyproject.toml)
 idna==3.22 \
     --hash=sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed \
@@ -818,9 +818,9 @@ python-multipart==0.0.37 \
     --hash=sha256:d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd \
     --hash=sha256:fb853e2f2e160cd6139a296c638bb656ab78c5fd37ae07b73e50801b7d936808
     # via churchtools-api (pyproject.toml)
-reportlab==5.1.3 \
-    --hash=sha256:1e2f6879aa1c62c329620f2658204a2bf48dd4203d03d2b221b43aa466deb372 \
-    --hash=sha256:8e6a2d0fb4841072f214a147dcc4ea639e8e276f34e9742fbd1028495bd7aa6a
+reportlab==5.2.0 \
+    --hash=sha256:4bb927fdabbff6ec52d4cdf53a2668388c5a9261e509797782772c9cd25a1da2 \
+    --hash=sha256:f4a845887546f3df3fe67b5efc48742daa3bf5540a756921e1e3253f0cd70629
     # via churchtools-api (pyproject.toml)
 sqlalchemy==2.1.10 \
     --hash=sha256:00be316a58033765b73b1a863275a973c14c21e0ea0800cca0c7e82f5ef4132c \
