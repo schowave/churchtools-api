@@ -23,11 +23,14 @@ jobs:
 
     - name: Determine version
       id: version
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         if [ -n "${{ inputs.version }}" ]; then
           echo "VERSION=${{ inputs.version }}" >> $GITHUB_OUTPUT
         else
-          CURRENT=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          # From the last release: pyproject.toml on main does not follow the releases (see "Create git tag")
+          CURRENT=$(gh release view --json tagName --jq '.tagName | ltrimstr("v")')
           NEXT=$(python3 -c "v='$CURRENT'.split('.'); v[-1]=str(int(v[-1])+1); print('.'.join(v))")
           echo "VERSION=$NEXT" >> $GITHUB_OUTPUT
           echo "Auto-incremented: $CURRENT → $NEXT"
@@ -84,8 +87,9 @@ jobs:
         git add pyproject.toml
         git commit -m "Release v${{ steps.version.outputs.VERSION }}" || echo "No version change needed"
         git tag "v${{ steps.version.outputs.VERSION }}"
-        # Both or neither: a merge during the build must not leave a tag without a release
-        git push --atomic origin main "v${{ steps.version.outputs.VERSION }}"
+        # Only the tag: main takes changes through pull requests with green checks, so the commit with the
+        # version number is part of the release but not of main.
+        git push origin "v${{ steps.version.outputs.VERSION }}"
 
     - name: Log in to Docker Hub
       uses: docker/login-action@v4

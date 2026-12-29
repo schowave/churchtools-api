@@ -186,7 +186,7 @@ CI runs lint, tests, the dependency audit, and the image scan on every push to `
 
 1. Go to **Actions** → **Release** → **Run workflow**.
 2. Enter a version number (e.g. `3.1.0`), or leave it empty to increment the patch version (e.g. `3.0.2` → `3.0.3`).
-3. The workflow runs lint, tests and the dependency audit, updates `pyproject.toml`, builds, smoke-tests and scans the Docker image (linux/amd64), and only then creates the git tag, pushes the image to Docker Hub and creates the GitHub release.
+3. The workflow runs lint, tests and the dependency audit, sets the version in the released commit (`main` keeps its own), builds, smoke-tests and scans the Docker image (linux/amd64), and only then creates the git tag, pushes the image to Docker Hub and creates the GitHub release.
 4. Watchtower picks up the new image on connected hosts.
 
 The workflow needs the GitHub secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
